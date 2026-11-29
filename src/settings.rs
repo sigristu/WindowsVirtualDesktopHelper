@@ -128,6 +128,17 @@ impl Settings {
                     &[("key", (key).to_string().into())],
                 ));
             }
+            if (key.ends_with(".offsetX") || key.ends_with(".offsetY"))
+                && !(v.is_empty() || v.parse::<i32>().is_ok())
+            {
+                return Err(crate::i18n::format(
+                    "invalid-value",
+                    &[
+                        ("key", (key).to_string().into()),
+                        ("value", (v).to_string().into()),
+                    ],
+                ));
+            }
             if key.ends_with(".duration") && !(0..=i32::MAX).contains(&self.int(key)) {
                 return Err(crate::i18n::format(
                     "nonnegative-integer",
@@ -394,7 +405,7 @@ mod tests {
         assert_eq!(s.get("general.theme"), "dark");
         assert!(s.bool("feature.showDesktopNumberInIconTray"));
         assert!(s.validate().is_ok());
-        assert_eq!(DEFAULTS.len(), 72);
+        assert_eq!(DEFAULTS.len(), 77);
     }
     #[test]
     fn saving_preserves_unknown_keys_and_never_cli_overrides() {

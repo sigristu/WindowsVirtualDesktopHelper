@@ -8,11 +8,15 @@
 * Optionally show the desktop initial in uppercase in the tray.
 * Tray tooltips show the desktop name and number first, followed by the icon’s role, without repeating the app name.
 * The always-visible desktop name fades out completely while the mouse pointer is over it, so it never covers what you’re working on. Turned on by default and can be switched off in Settings.
+* The always-visible desktop label can show the desktop number, the name, or both, set in the configuration file.
+* Both desktop labels can use different horizontal and vertical distances from the screen edge, set in the configuration file.
 
 ## Changes
 * Add `it`, `ja` and `ko` Fluent catalogs (all 234 messages), declare them as MSIX resource languages, and support them in the screenshot script. Regional variants such as `it-CH`, `ja-JP` and `ko-KR` resolve to them.
 * Add Italian, Japanese and Korean Microsoft Store listing text, and list all nine built-in languages in the existing listings. The new listings' release notes describe 3.0.3; the existing listings still describe 3.0.2.
 * GDI text rendering tries the script font for the active UI language first when the configured font lacks glyphs: Yu Gothic UI for Japanese, Malgun Gothic for Korean and Microsoft JhengHei UI for Traditional Chinese. Other languages keep the previous order, starting with Microsoft YaHei UI.
+* Add `feature.showDesktopStatusOverlay.text` (default `"{name}"`), a status overlay text template with `{number}` and `{name}` placeholders.
+* Add `theme.overlay.offsetX`/`offsetY` and `theme.status.offsetX`/`offsetY` (default empty, falling back to `offset`) for separate horizontal and vertical offsets.
 * Export English, Simplified Chinese, and Traditional Chinese dark overview illustrations, Store box art, and poster art from Figma as locale-named PNGs in the screenshot gallery.
 * Add Simplified and Traditional Chinese Settings screenshots in light and dark themes, label screenshot filenames by locale, and support language selection in the screenshot script and gallery.
 * Add editable Microsoft Store listing text for all six supported languages and document CSV imports that reuse existing screenshots and artwork.

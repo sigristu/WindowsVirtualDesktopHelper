@@ -125,8 +125,12 @@ impl App {
         }
         self.update_tray();
         if connected && self.settings.bool("feature.showDesktopStatusOverlay") {
-            self.status
-                .show(&self.settings, &self.snapshot.active().name, true, None);
+            let label = ui::overlay::status_label(
+                self.settings.get("feature.showDesktopStatusOverlay.text"),
+                self.snapshot.current + 1,
+                &self.snapshot.active().name,
+            );
+            self.status.show(&self.settings, &label, true, None);
         } else {
             self.status.clear();
         }
