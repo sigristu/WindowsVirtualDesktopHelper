@@ -32,7 +32,7 @@ theme.overlay.border: true
 theme.overlay.roundedCorners: true
 ```
 
-Both `theme.overlay` and `theme.status` accept `offset` (default `0`), `border` (default `false`), and `roundedCorners` (default `true`, 8 DIP radius). Position and spacing use the monitor work area, keeping labels clear of the taskbar. Both `feature.showDesktopSwitchOverlay.translucent` and `feature.showDesktopStatusOverlay.translucent` use 60% opacity when enabled; disabling them makes the entire label opaque. `feature.showDesktopStatusOverlay.fadeOnHover` (default `true`) fades the always-visible label out completely while the pointer is over it; the label stays click-through either way.
+Both `theme.overlay` and `theme.status` accept `offset` (default `0`), `offsetX` and `offsetY` (default empty, which uses `offset`; set them for separate horizontal and vertical distances from the anchored edges), `border` (default `false`), and `roundedCorners` (default `true`, 8 DIP radius). Position and spacing use the monitor work area, keeping labels clear of the taskbar. Both `feature.showDesktopSwitchOverlay.translucent` and `feature.showDesktopStatusOverlay.translucent` use 60% opacity when enabled; disabling them makes the entire label opaque. `feature.showDesktopStatusOverlay.fadeOnHover` (default `true`) fades the always-visible label out completely while the pointer is over it; the label stays click-through either way.
 
 The previous/next symbol picker updates both existing `prevChar` and `nextChar` settings together. Custom symbol pairs remain supported through configuration. Tray icons are transparent by default; the legacy `theme.icons.transparentBackground: false` setting remains available in configuration only.
 
@@ -123,6 +123,7 @@ If Explorer restarts or its desktop service is temporarily unavailable, the help
 | feature.showDesktopStatusOverlay.showOnAllMonitors | ``true`` |  |
 | feature.showDesktopStatusOverlay.position | ``"topcenter"`` |  |
 | feature.showDesktopStatusOverlay.fadeOnHover | ``true`` | If enabled, the always-visible label fades out completely while the mouse pointer is over it, and fades back in when the pointer leaves. |
+| feature.showDesktopStatusOverlay.text | ``"{name}"`` | Text of the status overlay. `{number}` is replaced by the desktop number and `{name}` by the desktop name, for example `"{number}"` or `"{number}: {name}"`. |
 | feature.useHotKeyToJumpToDesktopNumber | ``false`` |  |
 | feature.useHotKeyToJumpToDesktopNumber.useDigits | ``true`` | If enabled, the Jump To Desktop feature registers the Keyboard digits |
 | feature.useHotKeyToJumpToDesktopNumber.useNumpadDigits | ``true`` | If enabled, the Jump To Desktop feature registers the Numpad digits. Skipped when the modifier keys include Shift. |

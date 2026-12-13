@@ -9,6 +9,8 @@
 * Optionally show the desktop initial in uppercase in the tray.
 * Tray tooltips show the desktop name and number first, followed by the icon’s role, without repeating the app name.
 * The always-visible desktop name fades out completely while the mouse pointer is over it, so it never covers what you’re working on. Turned on by default and can be switched off in Settings.
+* The always-visible desktop label can show the desktop number, the name, or both, set in the configuration file.
+* Both desktop labels can use different horizontal and vertical distances from the screen edge, set in the configuration file.
 
 ## Changes
 * Add `it`, `ja` and `ko` Fluent catalogs (all 234 messages), declare them as MSIX resource languages, and support them in the screenshot script. Regional variants such as `it-CH`, `ja-JP` and `ko-KR` resolve to them.
@@ -17,6 +19,8 @@
 * Skip number pad shortcuts for modifier keys that include Shift and dim the Number pad option in Settings, because Windows turns Shift + number pad digits into navigation keys while Num Lock is on.
 * Add `feature.useHotKeyToMoveWindowToDesktopNumber` with `.hotkey` (default `Ctrl + Shift`), `.useDigits`, `.useNumpadDigits` and `.useFunctionKeys`, `feature.useHotKeyToMoveWindowForward`/`Backward` (default `Ctrl + Shift + Win + Right`/`Left`), `feature.followMovedWindow`, and `MoveWindowTo<action>` hotkey actions such as `MoveWindowToDesktop2` and `MoveWindowToDesktopForward`.
 * Move windows of other processes through `IApplicationViewCollection::GetViewForHwnd` and `IVirtualDesktopManagerInternal::MoveViewToDesktop`; the published API only moves the helper's own windows.
+* Add `feature.showDesktopStatusOverlay.text` (default `"{name}"`), a status overlay text template with `{number}` and `{name}` placeholders.
+* Add `theme.overlay.offsetX`/`offsetY` and `theme.status.offsetX`/`offsetY` (default empty, falling back to `offset`) for separate horizontal and vertical offsets.
 * Export English, Simplified Chinese, and Traditional Chinese dark overview illustrations, Store box art, and poster art from Figma as locale-named PNGs in the screenshot gallery.
 * Add Simplified and Traditional Chinese Settings screenshots in light and dark themes, label screenshot filenames by locale, and support language selection in the screenshot script and gallery.
 * Add editable Microsoft Store listing text for all six supported languages and document CSV imports that reuse existing screenshots and artwork.

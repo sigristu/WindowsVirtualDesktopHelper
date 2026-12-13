@@ -19,7 +19,8 @@ const FADE_STEP: u8 = 20;
 pub struct Appearance {
     pub width: i32,
     pub height: i32,
-    pub offset: i32,
+    pub offset_x: i32,
+    pub offset_y: i32,
     pub position: String,
     pub fg: u32,
     pub bg: u32,
@@ -46,10 +47,19 @@ impl Appearance {
         } else {
             "light"
         };
+        let offset = settings.int(&format!("{section}.offset"));
+        // Empty offsetX/offsetY fall back to the shared offset the Settings slider edits.
+        let axis = |key: &str| {
+            settings
+                .get(&format!("{section}.{key}"))
+                .parse()
+                .unwrap_or(offset)
+        };
         Self {
             width: settings.int(&format!("{section}.width")),
             height: settings.int(&format!("{section}.height")),
-            offset: settings.int(&format!("{section}.offset")),
+            offset_x: axis("offsetX"),
+            offset_y: axis("offsetY"),
             position: settings.get(&format!("{feature}.position")).into(),
             fg: super::color(
                 settings.get(&format!("{section}.overlayFG.{theme}")),
@@ -74,7 +84,8 @@ impl Appearance {
     pub fn bounds(&self, work: RECT, dpi: u32) -> RECT {
         let w = scale(self.width, dpi).min(work.right - work.left);
         let h = scale(self.height, dpi).min(work.bottom - work.top);
-        let (x, y) = position(work, w, h, scale(self.offset, dpi), &self.position);
+        let offset = (scale(self.offset_x, dpi), scale(self.offset_y, dpi));
+        let (x, y) = position(work, w, h, offset, &self.position);
         RECT {
             left: x,
             top: y,
@@ -84,6 +95,12 @@ impl Appearance {
     }
 }
 /// Rasterize the same GDI content at preview resolution; keep alpha for WinUI.
+/// Fills `{number}` and `{name}` in the status overlay text template.
+pub fn status_label(template: &str, number: usize, name: &str) -> String {
+    template
+        .replace("{number}", &number.to_string())
+        .replace("{name}", name)
+}
 pub fn preview_pixels(
     appearance: &Appearance,
     label: &str,
@@ -371,18 +388,24 @@ unsafe fn monitor_dpi(m: HMONITOR) -> u32 {
 fn scale(value: i32, dpi: u32) -> i32 {
     ((value as i64 * dpi as i64 + 48) / 96) as i32
 }
-pub fn position(r: RECT, w: i32, h: i32, offset: i32, pos: &str) -> (i32, i32) {
+pub fn position(
+    r: RECT,
+    w: i32,
+    h: i32,
+    (offset_x, offset_y): (i32, i32),
+    pos: &str,
+) -> (i32, i32) {
     let x = if pos.ends_with("left") {
-        r.left + offset
+        r.left + offset_x
     } else if pos.ends_with("right") {
-        r.right - w - offset
+        r.right - w - offset_x
     } else {
         r.left + (r.right - r.left - w) / 2
     };
     let y = if pos.starts_with("top") {
-        r.top + offset
+        r.top + offset_y
     } else if pos.starts_with("bottom") {
-        r.bottom - h - offset
+        r.bottom - h - offset_y
     } else {
         r.top + (r.bottom - r.top - h) / 2
     };
@@ -541,6 +564,20 @@ mod tests {
             (340, 40, 16.)
         );
         assert_eq!(status.opacity, 153);
+        settings.set("theme.status.offset", "10");
+        settings.set("theme.status.offsetY", "30");
+        let status = Appearance::new(&settings, true);
+        assert_eq!((status.offset_x, status.offset_y), (10, 30));
+    }
+    #[test]
+    fn status_label_fills_number_and_name() {
+        assert_eq!(status_label("{name}", 2, "Work"), "Work");
+        assert_eq!(status_label("{number}", 2, "Work"), "2");
+        assert_eq!(
+            status_label("{number}: {name}", 12, "Desktop 12"),
+            "12: Desktop 12"
+        );
+        assert_eq!(status_label("Fixed", 1, "Work"), "Fixed");
     }
     #[test]
     fn fade_steps_reach_both_goals_without_overshooting() {
@@ -566,11 +603,17 @@ mod tests {
             right: 0,
             bottom: 980,
         };
-        assert_eq!(position(r, 250, 40, 10, "topleft"), (-1910, -90));
-        assert_eq!(position(r, 250, 40, 10, "bottomright"), (-260, 930));
-        assert_eq!(position(r, 250, 40, 0, "middlecenter"), (-1085, 420));
+        assert_eq!(position(r, 250, 40, (10, 10), "topleft"), (-1910, -90));
+        assert_eq!(position(r, 250, 40, (10, 10), "bottomright"), (-260, 930));
+        assert_eq!(position(r, 250, 40, (0, 0), "middlecenter"), (-1085, 420));
         assert_eq!(scale(100, 144), 150);
         assert_eq!(scale(40, 192), 80);
-        assert_eq!(position(r, 250, 40, 5000, "bottomright"), (-1920, -100));
+        assert_eq!(
+            position(r, 250, 40, (5000, 5000), "bottomright"),
+            (-1920, -100)
+        );
+        assert_eq!(position(r, 250, 40, (10, 30), "topright"), (-260, -70));
+        // Only the axis that is anchored to an edge uses its offset.
+        assert_eq!(position(r, 250, 40, (999, 30), "topcenter"), (-1085, -70));
     }
 }
