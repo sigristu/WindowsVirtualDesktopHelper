@@ -1,3 +1,10 @@
+# Branch workflow (`usi-version`)
+
+- `usi-version` is **always** a local integration branch that combines independent feature branches on top of `main` (`upstream/main`), currently `feature/move-window-hotkeys` and `feature/overlay-size-and-content`.
+- **Do not develop or commit feature/app changes directly on `usi-version`.**
+- Always implement changes, fixes, or new features on their respective feature branch (branched from `main`), so every feature branch stays clean and can be submitted individually as a PR to the upstream repository.
+- After updating a feature branch, merge it into `usi-version` (resolving any integration conflicts there).
+
 # Working on this app
 
 - After completing app changes, run the appropriate checks, rebuild, and relaunch the updated app with the user's existing configuration.
